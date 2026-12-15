@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+# Binary image assets: stored directly in the repository (no Git LFS required,
+# so GitHub Actions can check out real files without installing git-lfs).
+*.webp binary
+*.jpg  binary
+*.jpeg binary
+*.png  binary
