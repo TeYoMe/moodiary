@@ -28,17 +28,24 @@ class DiaryPage extends ConsumerStatefulWidget {
 
   final bool startInEdit;
 
+  final DateTime? initialDate;
+
   const DiaryPage({
     super.key,
     this.diaryId,
     this.initialCategoryId,
     this.startInEdit = false,
+    this.initialDate,
   });
 
   factory DiaryPage.fromRoute(GoRouterState state) => DiaryPage(
     diaryId: state.params['diary_id'] as String?,
     initialCategoryId: state.params['category_id'] as String?,
     startInEdit: state.params['edit'] as bool? ?? false,
+    initialDate: switch (state.params['date']) {
+      final String raw => DateTime.tryParse(raw),
+      _ => null,
+    },
   );
 
   @override
@@ -141,12 +148,25 @@ class _DiaryPageState extends ConsumerState<DiaryPage>
           _guardId = diary.id;
           getIt<OpenDiaryRegistry>().open(diary.id);
         }
+        _applyInitialDate(diary);
       });
+      _applyInitialDate(ref.read(_provider).value);
     }
     _linksSub = getIt<DiaryRepository>().diaryEvents.listen((_) {
       _linksDebounce?.cancel();
       _linksDebounce = Timer(const Duration(milliseconds: 400), _loadLinks);
     });
+  }
+
+  bool _initialDateApplied = false;
+
+  void _applyInitialDate(Diary? diary) {
+    final date = widget.initialDate;
+    if (diary == null || date == null || _initialDateApplied) return;
+    if (widget.diaryId != null) return;
+    _initialDateApplied = true;
+    // 新建日记默认用当前时刻，这里只替换年月日、保留时:分:秒。
+    ref.read(_provider.notifier).changeDate(date);
   }
 
   @override

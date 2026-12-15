@@ -136,11 +136,14 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               .then((list) => list.whereType<Diary>().toList());
   }
 
-  // 点某天：有日记则打开当天日记（直接进编辑），没有则仅选中、不新建。
+  // 点某天：有日记则打开当天日记（直接进编辑），没有则新建一篇当天的日记。
   void _onDayTap(DateTime day) {
     setState(() => _selected = day);
     final ids = ref.read(dashboardControllerProvider).value?.byDay[day]?.ids;
-    if (ids == null || ids.isEmpty) return;
+    if (ids == null || ids.isEmpty) {
+      NewDiaryRoute(initialDate: day).push(context);
+      return;
+    }
     DiaryRoute(diaryId: ids.first, edit: true).push(context);
   }
 

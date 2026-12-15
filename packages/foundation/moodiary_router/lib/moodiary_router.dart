@@ -62,11 +62,16 @@ class NewDiaryRoute extends MoodiaryRouteBase {
   static const String path = '/diary-new';
 
   final String? categoryId;
+  final DateTime? initialDate;
 
-  const NewDiaryRoute({this.categoryId}) : super(path);
+  const NewDiaryRoute({this.categoryId, this.initialDate}) : super(path);
 
   @override
-  Map<String, dynamic> get params => {'category_id': categoryId, 'edit': true};
+  Map<String, dynamic> get params => {
+    'category_id': categoryId,
+    'edit': true,
+    if (initialDate != null) 'date': initialDate!.toIso8601String(),
+  };
 }
 
 class ShareRoute extends MoodiaryRouteBase {
