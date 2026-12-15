@@ -136,6 +136,14 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
               .then((list) => list.whereType<Diary>().toList());
   }
 
+  // 点某天：有日记则打开当天日记（直接进编辑），没有则仅选中、不新建。
+  void _onDayTap(DateTime day) {
+    setState(() => _selected = day);
+    final ids = ref.read(dashboardControllerProvider).value?.byDay[day]?.ids;
+    if (ids == null || ids.isEmpty) return;
+    DiaryRoute(diaryId: ids.first, edit: true).push(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final byDay = ref.watch(dashboardControllerProvider).value?.byDay;
@@ -169,7 +177,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
             monthForPage: _monthForPage,
             onPageChanged: _onPageChanged,
             onSettled: _onSettled,
-            onSelect: (d) => setState(() => _selected = d),
+            onSelect: _onDayTap,
           ),
           const SizedBox(height: 4),
           Expanded(
@@ -690,7 +698,7 @@ class _EntryTile extends ConsumerWidget {
         borderRadius: const .all(.circular(14)),
         clipBehavior: .antiAlias,
         child: MInkWell(
-          onTap: () => DiaryRoute(diaryId: diary.id).push(context),
+          onTap: () => DiaryRoute(diaryId: diary.id, edit: true).push(context),
           child: Padding(
             padding: const .all(10),
             child: Row(
