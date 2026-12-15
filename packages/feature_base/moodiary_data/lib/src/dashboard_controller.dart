@@ -27,6 +27,11 @@ class DashboardController extends _$DashboardController {
 
   Future<void> refreshIfStale() async {
     if (!_stale) return;
+    await refresh();
+  }
+
+  /// 强制重新统计（日历页这类常驻页面在日记发生变化后调用）。
+  Future<void> refresh() async {
     _stale = false;
     final stats = await _compute();
     if (!ref.mounted) return;

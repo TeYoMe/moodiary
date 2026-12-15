@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fast_image/fast_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moodiary_data/moodiary_data.dart';
@@ -50,12 +52,48 @@ class CalendarPage extends ConsumerStatefulWidget {
   ConsumerState<CalendarPage> createState() => _CalendarPageState();
 }
 
-class _CalendarPageState extends ConsumerState<CalendarPage> {
+class _CalendarPageState extends ConsumerState<CalendarPage> with RouteAware {
   late DateTime _month = _monthOf(_today());
   late DateTime _selected = _today();
 
   Future<List<Diary>>? _dayEntries;
   String _dayKey = '';
+
+  StreamSubscription<DiaryEvent>? _diarySub;
+  Timer? _refreshDebounce;
+  bool? _wasVisible;
+
+  @override
+  void initState() {
+    super.initState();
+    // 日历是常驻 tab，不会随路由返回重建；日记变化时主动刷新统计，
+    // 否则新写/修改的日记不会出现在日历上。
+    _diarySub = getIt<DiaryRepository>().diaryEvents.listen((_) {
+      _refreshDebounce?.cancel();
+      _refreshDebounce = Timer(const Duration(milliseconds: 150), () {
+        if (!mounted) return;
+        ref.read(dashboardControllerProvider.notifier).refresh();
+      });
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) moodiaryRouteObserver.subscribe(this, route);
+    final visible = Visibility.of(context);
+    // 首次可见（页面刚建好）与从隐藏回到可见时都补一次过期检查：
+    // 页面未构建期间发生的日记改动不会触发本页的 diaryEvents 监听。
+    if (visible && _wasVisible != true) _refreshIfStale();
+    _wasVisible = visible;
+  }
+
+  @override
+  void didPopNext() => _refreshIfStale();
+
+  void _refreshIfStale() =>
+      ref.read(dashboardControllerProvider.notifier).refreshIfStale();
 
   static DateTime _today() {
     final now = DateTime.now();
@@ -75,6 +113,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage> {
 
   @override
   void dispose() {
+    moodiaryRouteObserver.unsubscribe(this);
+    _diarySub?.cancel();
+    _refreshDebounce?.cancel();
     _pageCtl.dispose();
     super.dispose();
   }
