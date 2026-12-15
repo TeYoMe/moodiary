@@ -26,6 +26,7 @@ export interface EditorMeta {
   mood: string
   moods: EditorMetaMoodOption[]
   category?: string | null
+  notebook?: string | null
   weather?: { icon: string; text: string } | null
   weatherOptions: EditorMetaWeatherOption[]
   weatherAutoLabel?: string | null

@@ -50,6 +50,13 @@ enum MoodiaryKVs<T extends Object> {
 
   categoryOrder<List<String>>(),
 
+  // 日记本：notebooks 存 JSON 数组；diaryNotebooks 存 diaryId -> notebookId 的 JSON 对象
+  notebooks<String>(defaultValue: ''),
+  diaryNotebooks<String>(defaultValue: ''),
+
+  // 草稿箱：draftId -> 日记 JSON 的映射
+  drafts<String>(defaultValue: ''),
+
   exportSettings<String>(defaultValue: ''),
 
   pdfExportFolderUri<String>(defaultValue: ''),

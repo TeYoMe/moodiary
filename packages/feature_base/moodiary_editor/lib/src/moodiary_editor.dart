@@ -73,6 +73,7 @@ class MoodiaryEditor extends StatefulWidget {
   final VoidCallback? onPickDate;
   final VoidCallback? onPickTime;
   final VoidCallback? onPickCategory;
+  final VoidCallback? onPickNotebook;
   final VoidCallback? onAddTag;
   final ValueChanged<int>? onRemoveTag;
 
@@ -141,6 +142,7 @@ class MoodiaryEditor extends StatefulWidget {
     this.onPickDate,
     this.onPickTime,
     this.onPickCategory,
+    this.onPickNotebook,
     this.onAddTag,
     this.onRemoveTag,
     this.onChangeMood,
@@ -418,6 +420,9 @@ class _MoodiaryEditorState extends State<MoodiaryEditor> {
         return;
       case 'pickCategory':
         widget.onPickCategory?.call();
+        return;
+      case 'pickNotebook':
+        widget.onPickNotebook?.call();
         return;
       case 'addTag':
         widget.onAddTag?.call();

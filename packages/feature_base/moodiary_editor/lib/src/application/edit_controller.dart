@@ -21,6 +21,11 @@ class EditController extends _$EditController {
 
   bool _wasNewDraft = false;
 
+  bool _isDraft = false;
+
+  /// 当前正在编辑的是一份草稿（新建或从草稿箱打开，尚未转为正式日记）。
+  bool get isDraft => _isDraft;
+
   String? _indexedContent;
 
   String? _indexedTitle;
@@ -35,15 +40,21 @@ class EditController extends _$EditController {
     DiaryType? defaultType,
     String? defaultCategoryId,
   }) async {
-    final diary = await ref.watch(
-      getDiaryProvider(
-        id: diaryId,
-        defaultType: defaultType,
-        defaultCategoryId: defaultCategoryId,
-      ).future,
-    );
+    final draft = (diaryId == null || diaryId.isEmpty)
+        ? null
+        : DraftStore.instance.byId(diaryId);
+    final diary =
+        draft ??
+        await ref.watch(
+          getDiaryProvider(
+            id: diaryId,
+            defaultType: defaultType,
+            defaultCategoryId: defaultCategoryId,
+          ).future,
+        );
     if (diary == null) throw StateError('Diary not found: $diaryId');
-    _persisted = !(diaryId == null || diaryId.isEmpty);
+    _isDraft = draft != null || diaryId == null || diaryId.isEmpty;
+    _persisted = !_isDraft;
     _wasNewDraft = !_persisted;
     _latest = diary;
     _indexedContent = diary.contentText;
@@ -202,6 +213,21 @@ class EditController extends _$EditController {
     final current = _latest;
     if (current == null) return .saved;
     final next = touched(withDerivedMedia(current));
+    if (_isDraft) {
+      // 草稿只写草稿箱，不进入正式日记，也就不出现在首页/日历/统计里
+      if (_isBlank(next)) {
+        DraftStore.instance.remove(next.id);
+      } else {
+        DraftStore.instance.save(next);
+      }
+      _indexedContent = next.contentText;
+      _indexedTitle = next.title;
+      _latest = next;
+      if (ref.mounted) {
+        state = .data(next);
+      }
+      return .saved;
+    }
     if (_wasNewDraft && _isBlank(next)) {
       try {
         if (_persisted) {
@@ -239,6 +265,32 @@ class EditController extends _$EditController {
       return .saved;
     } catch (_) {
       return .failed;
+    }
+  }
+
+  /// 点「保存」：把当前草稿转为正式日记并从草稿箱移除。
+  Future<bool> commitDraft() async {
+    while (_inFlight != null) {
+      await _inFlight;
+    }
+    final current = _latest;
+    if (current == null || !_isDraft) return false;
+    final next = touched(withDerivedMedia(current));
+    if (_isBlank(next)) return false;
+    try {
+      await _repository.insertADiary(next);
+      DraftStore.instance.remove(next.id);
+      _isDraft = false;
+      _persisted = true;
+      _indexedContent = next.contentText;
+      _indexedTitle = next.title;
+      _latest = next;
+      if (ref.mounted) {
+        state = .data(next);
+      }
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 

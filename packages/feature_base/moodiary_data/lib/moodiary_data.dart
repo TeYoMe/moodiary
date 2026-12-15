@@ -10,6 +10,8 @@ export 'src/diary_content.dart';
 export 'src/diary_controller.dart';
 export 'src/diary_derive.dart';
 export 'src/diary_repository.dart';
+export 'src/draft_store.dart';
+export 'src/notebook_store.dart';
 export 'src/embed_chunker.dart';
 export 'src/embed_index_service.dart';
 export 'src/embed_queue_watcher.dart';

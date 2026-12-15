@@ -21,6 +21,7 @@ import IconPlane from '~icons/lucide/plane'
 import IconDumbbell from '~icons/lucide/dumbbell'
 import IconThermometer from '~icons/lucide/thermometer'
 import IconFolder from '~icons/lucide/folder'
+import IconNotebook from '~icons/lucide/notebook'
 import IconMapPin from '~icons/lucide/map-pin'
 import IconPlus from '~icons/lucide/plus'
 import IconTrash from '~icons/lucide/trash-2'
@@ -136,6 +137,7 @@ function onTagSelect(index: number): void {
 }
 
 const showCategory = computed(() => props.editable || props.meta.category)
+const showNotebook = computed(() => props.editable || props.meta.notebook)
 const showWeather = computed(() => props.editable || props.meta.weather)
 const showPosition = computed(() => props.editable || props.meta.position)
 const showTagsRow = computed(() => props.editable || props.meta.tags.length > 0)
@@ -223,6 +225,17 @@ const showTagsRow = computed(() => props.editable || props.meta.tags.length > 0)
       >
         <IconFolder class="meta-fn-icon" :class="{ 'meta-fn-icon--unset': !meta.category }" />
         <span v-if="meta.category" class="meta-fn-label">{{ meta.category }}</span>
+      </button>
+      <button
+        v-if="showNotebook"
+        type="button"
+        class="meta-plain-btn meta-fn-item"
+        :disabled="!editable"
+        @mousedown.prevent
+        @click="editable && post('pickNotebook')"
+      >
+        <IconNotebook class="meta-fn-icon" :class="{ 'meta-fn-icon--unset': !meta.notebook }" />
+        <span v-if="meta.notebook" class="meta-fn-label">{{ meta.notebook }}</span>
       </button>
       <PopupMenu
         v-if="editable && showWeather"

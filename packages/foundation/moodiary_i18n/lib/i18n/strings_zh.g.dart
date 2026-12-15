@@ -450,6 +450,12 @@ class Translations$app$zh {
 	/// zh: '日历'
 	String get meCalendar => '日历';
 
+	/// zh: '日记本'
+	String get notebookManager => '日记本';
+
+	/// zh: '草稿箱'
+	String get draftBox => '草稿箱';
+
 	/// zh: '功能'
 	String get sectionFeature => '功能';
 
@@ -1804,6 +1810,78 @@ class Translations$diary$zh {
 
 	/// zh: '这天没有写'
 	String get calendarEmptyDay => '这天没有写';
+
+	/// zh: '日记本'
+	String get notebookTitle => '日记本';
+
+	/// zh: '新建日记本'
+	String get notebookNew => '新建日记本';
+
+	/// zh: '还没有日记本'
+	String get notebookEmpty => '还没有日记本';
+
+	/// zh: '日记本名称'
+	String get notebookNameHint => '日记本名称';
+
+	/// zh: '描述（可选）'
+	String get notebookDescHint => '描述（可选）';
+
+	/// zh: '颜色'
+	String get notebookColorLabel => '颜色';
+
+	/// zh: '请输入日记本名称'
+	String get notebookNameEmpty => '请输入日记本名称';
+
+	/// zh: '已创建「{name}」'
+	String notebookCreated({required Object name}) => '已创建「${name}」';
+
+	/// zh: '已保存'
+	String get notebookSaved => '已保存';
+
+	/// zh: '已删除'
+	String get notebookDeleted => '已删除';
+
+	/// zh: '删除「{name}」？'
+	String notebookDeleteTitle({required Object name}) => '删除「${name}」？';
+
+	/// zh: '仅删除日记本，本内的日记不会被删除。'
+	String get notebookDeleteMessage => '仅删除日记本，本内的日记不会被删除。';
+
+	/// zh: '选择日记本'
+	String get notebookPickTitle => '选择日记本';
+
+	/// zh: '不加入日记本'
+	String get notebookPickNone => '不加入日记本';
+
+	/// zh: '管理日记本…'
+	String get notebookManage => '管理日记本…';
+
+	/// zh: '这本还没有日记'
+	String get notebookDetailEmpty => '这本还没有日记';
+
+	/// zh: '草稿箱'
+	String get draftBoxTitle => '草稿箱';
+
+	/// zh: '没有草稿'
+	String get draftBoxEmpty => '没有草稿';
+
+	/// zh: '写日记时内容会自动存为草稿，点保存后才会成为正式日记'
+	String get draftBoxEmptyHint => '写日记时内容会自动存为草稿，点保存后才会成为正式日记';
+
+	/// zh: '无标题草稿'
+	String get draftUntitled => '无标题草稿';
+
+	/// zh: '删除这份草稿？'
+	String get draftDeleteTitle => '删除这份草稿？';
+
+	/// zh: '草稿删除后无法恢复。'
+	String get draftDeleteMessage => '草稿删除后无法恢复。';
+
+	/// zh: '草稿已删除'
+	String get draftDeleted => '草稿已删除';
+
+	/// zh: '草稿已保存'
+	String get draftSaved => '草稿已保存';
 }
 
 // Path: editor

@@ -16,6 +16,7 @@ import 'package:moodiary_storage/moodiary_storage.dart';
 import 'package:moodiary_utils/moodiary_utils.dart';
 
 import '../../application/mood_suggester.dart';
+import '../notebook/notebook_picker_sheet.dart';
 import '../place/place_editor.dart';
 import 'hop_history.dart';
 
@@ -367,6 +368,23 @@ class _DiaryPageState extends ConsumerState<DiaryPage>
     ref.read(_provider.notifier).changeCategory(category?.id);
     _dirty = true;
     _scheduleAutoSave();
+  }
+
+  Future<void> _onPickNotebook(Diary current) async {
+    final result = await NotebookPickerSheet.show(
+      context: context,
+      currentNotebookId: NotebookStore.instance.notebookIdOf(current.id),
+    );
+    if (result == null || !mounted) return;
+    if (result.manage) {
+      await const NotebookRoute().push(context);
+      if (!mounted) return;
+      setState(() {});
+      return;
+    }
+    if (!result.changed) return;
+    NotebookStore.instance.setDiaryNotebook(current.id, result.notebookId);
+    setState(() {});
   }
 
   Future<void> _onAddTag(Diary current) async {
@@ -729,6 +747,13 @@ class _DiaryPageState extends ConsumerState<DiaryPage>
           ],
         );
       case 'saved':
+        if (_notifier.isDraft) {
+          return _pillSeg(
+            LucideIcons.filePenLine,
+            context.l10n.diary.draftSaved,
+            typo.bodySmall.onSurfaceVariant,
+          );
+        }
         return _pillSeg(
           LucideIcons.circleCheck,
           context.l10n.diary.saved,
@@ -741,6 +766,13 @@ class _DiaryPageState extends ConsumerState<DiaryPage>
           typo.bodySmall.error,
         );
       default:
+        if (_notifier.isDraft) {
+          return _pillSeg(
+            LucideIcons.filePenLine,
+            context.l10n.diary.draftSaved,
+            typo.bodySmall.onSurfaceVariant,
+          );
+        }
         return _pillSeg(
           LucideIcons.cloudCheck,
           context.l10n.diary.autoSaved,
@@ -757,6 +789,32 @@ class _DiaryPageState extends ConsumerState<DiaryPage>
   }
 
   Future<void> _saveAndExit() async {
+    // 草稿：点保存 = 转为正式日记（进入首页/日历/统计），并从草稿箱移除
+    if (_notifier.isDraft) {
+      _autoSaveTimer?.cancel();
+      _autoSaveTimer = null;
+      if (_dirty) {
+        await _flushAutoSave();
+        if (!mounted) return;
+        if (_saveStatus != 'saved') {
+          toast.error(message: l10n.diary.saveFailed);
+          return;
+        }
+      }
+      final ok = await _notifier.commitDraft();
+      if (!mounted) return;
+      if (!ok) {
+        toast.error(message: l10n.diary.saveFailed);
+        return;
+      }
+      _dirty = false;
+      toast.success(message: l10n.diary.saved);
+      setState(() {
+        _mode = .read;
+        _saveStatus = 'saved';
+      });
+      return;
+    }
     if (_dirty) {
       await _flushAutoSave();
       if (!mounted) return;
@@ -789,6 +847,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage>
       onPickDate: () => _onPickDate(diary),
       onPickTime: () => _onPickTime(diary),
       onPickCategory: () => _onPickCategory(diary),
+      onPickNotebook: () => _onPickNotebook(diary),
       onAddTag: () => _onAddTag(diary),
       onRemoveTag: (i) => _onRemoveTag(diary, i),
       onChangeMood: _onChangeMoodName,
@@ -853,6 +912,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage>
     final words = context.l10n.diary.wordCount(
       count: diary.contentText.runes.length,
     );
+    final notebook = NotebookStore.instance.notebookOf(diary.id);
     return jsonEncode({
       'dateText': TimeFormat.anchorDate(diary.time),
       'subText': sub,
@@ -868,6 +928,7 @@ class _DiaryPageState extends ConsumerState<DiaryPage>
           },
       ],
       'category': categoryLabel,
+      'notebook': notebook?.name,
       'weather': weather == null
           ? null
           : {'icon': weather.icon, 'text': weather.displayText},

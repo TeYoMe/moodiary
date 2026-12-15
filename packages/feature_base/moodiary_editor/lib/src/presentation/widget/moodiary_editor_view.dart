@@ -41,6 +41,7 @@ class MoodiaryEditorView extends StatefulWidget {
   final VoidCallback? onPickDate;
   final VoidCallback? onPickTime;
   final VoidCallback? onPickCategory;
+  final VoidCallback? onPickNotebook;
   final VoidCallback? onAddTag;
   final ValueChanged<int>? onRemoveTag;
   final ValueChanged<String>? onChangeMood;
@@ -73,6 +74,7 @@ class MoodiaryEditorView extends StatefulWidget {
     this.onPickDate,
     this.onPickTime,
     this.onPickCategory,
+    this.onPickNotebook,
     this.onAddTag,
     this.onRemoveTag,
     this.onChangeMood,
@@ -306,6 +308,7 @@ class _MoodiaryEditorViewState extends State<MoodiaryEditorView> {
       onPickDate: widget.onPickDate,
       onPickTime: widget.onPickTime,
       onPickCategory: widget.onPickCategory,
+      onPickNotebook: widget.onPickNotebook,
       onAddTag: widget.onAddTag,
       onRemoveTag: widget.onRemoveTag,
       onChangeMood: widget.onChangeMood,

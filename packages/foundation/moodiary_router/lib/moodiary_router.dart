@@ -144,6 +144,29 @@ class CalendarRoute extends MoodiaryRouteBase {
   const CalendarRoute() : super(path);
 }
 
+class NotebookRoute extends MoodiaryRouteBase {
+  static const String path = '/notebooks';
+
+  const NotebookRoute() : super(path);
+}
+
+class NotebookDetailRoute extends MoodiaryRouteBase {
+  static const String path = '/notebook';
+
+  final String notebookId;
+
+  const NotebookDetailRoute({required this.notebookId}) : super(path);
+
+  @override
+  Map<String, dynamic> get params => {'notebook_id': notebookId};
+}
+
+class DraftBoxRoute extends MoodiaryRouteBase {
+  static const String path = '/drafts';
+
+  const DraftBoxRoute() : super(path);
+}
+
 class DiaryGraphRoute extends MoodiaryRouteBase {
   static const String path = '/graph';
 

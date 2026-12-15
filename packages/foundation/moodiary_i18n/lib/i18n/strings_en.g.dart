@@ -185,6 +185,8 @@ class _Translations$app$en extends Translations$app$zh {
 	@override String get meSectionRecall => 'Revisit';
 	@override String get meSectionManage => 'Manage';
 	@override String get meCalendar => 'Calendar';
+	@override String get notebookManager => 'Notebooks';
+	@override String get draftBox => 'Drafts';
 	@override String get sectionFeature => 'Features';
 	@override String get assistantEntry => 'AI assistant';
 	@override String get stressTitle => 'Stress-test data (debug)';
@@ -657,6 +659,30 @@ class _Translations$diary$en extends Translations$diary$zh {
 	@override String get calendarTitle => 'Calendar';
 	@override String get calendarBackToToday => 'Today';
 	@override String get calendarEmptyDay => 'Nothing written that day';
+	@override String get notebookTitle => 'Notebooks';
+	@override String get notebookNew => 'New notebook';
+	@override String get notebookEmpty => 'No notebooks yet';
+	@override String get notebookNameHint => 'Notebook name';
+	@override String get notebookDescHint => 'Description (optional)';
+	@override String get notebookColorLabel => 'Color';
+	@override String get notebookNameEmpty => 'Enter a notebook name';
+	@override String notebookCreated({required Object name}) => 'Created “${name}”';
+	@override String get notebookSaved => 'Saved';
+	@override String get notebookDeleted => 'Deleted';
+	@override String notebookDeleteTitle({required Object name}) => 'Delete “${name}”?';
+	@override String get notebookDeleteMessage => 'Only the notebook is removed. Its entries stay.';
+	@override String get notebookPickTitle => 'Choose a notebook';
+	@override String get notebookPickNone => 'No notebook';
+	@override String get notebookManage => 'Manage notebooks…';
+	@override String get notebookDetailEmpty => 'This notebook is empty';
+	@override String get draftBoxTitle => 'Drafts';
+	@override String get draftBoxEmpty => 'No drafts';
+	@override String get draftBoxEmptyHint => 'While you write, content is autosaved as a draft. Tap Save to turn it into an entry';
+	@override String get draftUntitled => 'Untitled draft';
+	@override String get draftDeleteTitle => 'Delete this draft?';
+	@override String get draftDeleteMessage => 'A deleted draft cannot be recovered.';
+	@override String get draftDeleted => 'Draft deleted';
+	@override String get draftSaved => 'Draft saved';
 }
 
 // Path: editor

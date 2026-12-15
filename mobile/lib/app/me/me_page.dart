@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show Listenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moodiary_data/moodiary_data.dart';
 import 'package:moodiary_i18n/moodiary_i18n.dart';
@@ -67,9 +68,17 @@ class _MePageState extends ConsumerState<MePage> with RouteAware {
           const _RecallGrid(),
           const SizedBox(height: 16),
           _SectionLabel(context.l10n.app.meSectionManage),
-          _ManageRows(
-            categoryCount: stats?.categoryCount,
-            placeCount: ref.watch(placeControllerProvider).value?.length,
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              NotebookStore.instance,
+              DraftStore.instance,
+            ]),
+            builder: (context, _) => _ManageRows(
+              categoryCount: stats?.categoryCount,
+              placeCount: ref.watch(placeControllerProvider).value?.length,
+              notebookCount: NotebookStore.instance.length,
+              draftCount: DraftStore.instance.length,
+            ),
           ),
         ],
       ),
@@ -428,8 +437,15 @@ class _RecallTile extends StatelessWidget {
 class _ManageRows extends StatelessWidget {
   final int? categoryCount;
   final int? placeCount;
+  final int? notebookCount;
+  final int? draftCount;
 
-  const _ManageRows({required this.categoryCount, required this.placeCount});
+  const _ManageRows({
+    required this.categoryCount,
+    required this.placeCount,
+    this.notebookCount,
+    this.draftCount,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -460,6 +476,18 @@ class _ManageRows extends StatelessWidget {
             leading: lead(LucideIcons.folders),
             trailing: countChevron(categoryCount),
             onTap: () => const CategoryManagerRoute().push(context),
+          ),
+          SettingListTile(
+            title: l10n.app.notebookManager,
+            leading: lead(LucideIcons.bookText),
+            trailing: countChevron(notebookCount),
+            onTap: () => const NotebookRoute().push(context),
+          ),
+          SettingListTile(
+            title: l10n.app.draftBox,
+            leading: lead(LucideIcons.filePenLine),
+            trailing: countChevron(draftCount),
+            onTap: () => const DraftBoxRoute().push(context),
           ),
           SettingListTile(
             title: l10n.app.placeManager,

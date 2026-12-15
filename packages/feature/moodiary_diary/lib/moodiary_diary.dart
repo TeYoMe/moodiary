@@ -5,7 +5,10 @@ import 'package:moodiary_router/moodiary_router.dart';
 import 'src/presentation/calendar/calendar_page.dart';
 import 'src/presentation/category/category_manager_page.dart';
 import 'src/presentation/detail/diary_page.dart';
+import 'src/presentation/draft/draft_box_page.dart';
 import 'src/presentation/graph/diary_ego_graph_page.dart';
+import 'src/presentation/notebook/notebook_detail_page.dart';
+import 'src/presentation/notebook/notebook_manager_page.dart';
 import 'src/presentation/graph/diary_graph_page.dart';
 import 'src/presentation/manager/diary_manager_page.dart';
 import 'src/presentation/map/map_page.dart';
@@ -46,6 +49,17 @@ List<RouteBase> diaryRoutes() => [
   ),
   GoRoute(path: MapRoute.path, builder: (_, _) => const MapPage()),
   GoRoute(path: CalendarRoute.path, builder: (_, _) => const CalendarPage()),
+  GoRoute(
+    path: NotebookRoute.path,
+    builder: (_, _) => const NotebookManagerPage(),
+  ),
+  GoRoute(
+    path: NotebookDetailRoute.path,
+    builder: (_, state) => NotebookDetailPage(
+      notebookId: state.params['notebook_id'] as String? ?? '',
+    ),
+  ),
+  GoRoute(path: DraftBoxRoute.path, builder: (_, _) => const DraftBoxPage()),
   GoRoute(
     path: DiaryManagerRoute.path,
     builder: (_, _) => const DiaryManagerPage(),
