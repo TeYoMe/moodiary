@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:moodiary_assistant/moodiary_assistant.dart'
-    show AssistantSessionListPage;
 import 'package:moodiary_diary/moodiary_diary.dart'
-    show CategoryDrawer, diarySelectionProvider, homeDiaryFilterProvider;
+    show
+        CalendarPage,
+        CategoryDrawer,
+        diarySelectionProvider,
+        homeDiaryFilterProvider;
 import 'package:moodiary_i18n/moodiary_i18n.dart';
 import 'package:moodiary_mobile/app/home/diary_home_page.dart'
     show DiaryHomePage;
@@ -10,7 +12,7 @@ import 'package:moodiary_mobile/app/me/me_page.dart' show MePage;
 import 'package:moodiary_router/moodiary_router.dart';
 import 'package:mui/mui.dart';
 
-enum _ShellTab { diary, assistant, me }
+enum _ShellTab { diary, calendar, me }
 
 List<MNavDestination> _navDestinations(BuildContext context) {
   final l10n = context.l10n;
@@ -20,8 +22,8 @@ List<MNavDestination> _navDestinations(BuildContext context) {
       label: l10n.app.homeNavigatorDiary,
     ),
     MNavDestination(
-      icon: const Icon(LucideIcons.astroid),
-      label: l10n.app.homeNavigatorAssistant,
+      icon: const Icon(LucideIcons.calendarDays),
+      label: l10n.app.meCalendar,
     ),
     MNavDestination(
       icon: const Icon(LucideIcons.circleUser),
@@ -44,7 +46,7 @@ class _MobileRootShellState extends ConsumerState<MobileRootShell> {
 
   late final List<Widget> _pages = [
     DiaryHomePage(onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer()),
-    const AssistantSessionListPage(),
+    const CalendarPage(),
     const MePage(),
   ];
 
@@ -55,7 +57,7 @@ class _MobileRootShellState extends ConsumerState<MobileRootShell> {
     await NewDiaryRoute(categoryId: categoryId).push(context);
   }
 
-  MNavAction _navAction(BuildContext context) {
+  MNavAction? _navAction(BuildContext context) {
     final l10n = context.l10n;
     return switch (_tab) {
       .diary => MNavAction(
@@ -63,11 +65,7 @@ class _MobileRootShellState extends ConsumerState<MobileRootShell> {
         tooltip: l10n.app.homePageAddDiaryButton,
         onPressed: _newDiary,
       ),
-      .assistant => MNavAction(
-        icon: const Icon(LucideIcons.messageCirclePlus),
-        tooltip: l10n.assistant.newChat,
-        onPressed: () => const AssistantConversationRoute().push(context),
-      ),
+      .calendar => null,
       .me => MNavAction(
         icon: const Icon(LucideIcons.settings),
         tooltip: l10n.app.settingsTitle,

@@ -209,6 +209,12 @@ class LanReceiveRoute extends MoodiaryRouteBase {
   const LanReceiveRoute() : super(path);
 }
 
+class AssistantHomeRoute extends MoodiaryRouteBase {
+  static const String path = '/assistant';
+
+  const AssistantHomeRoute() : super(path);
+}
+
 class AssistantSettingRoute extends MoodiaryRouteBase {
   static const String path = '/setting/assistant_setting';
 

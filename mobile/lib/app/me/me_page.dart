@@ -369,9 +369,9 @@ class _RecallGrid extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _RecallTile(
-                icon: LucideIcons.calendarDays,
-                label: l10n.app.meCalendar,
-                onTap: () => const CalendarRoute().push(context),
+                icon: LucideIcons.astroid,
+                label: l10n.app.homeNavigatorAssistant,
+                onTap: () => const AssistantHomeRoute().push(context),
               ),
             ),
           ],

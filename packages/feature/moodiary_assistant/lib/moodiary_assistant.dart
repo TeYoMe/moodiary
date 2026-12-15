@@ -17,6 +17,10 @@ export 'src/presentation/assistant_summary_tile.dart';
 
 List<RouteBase> assistantRoutes() => [
   GoRoute(
+    path: AssistantHomeRoute.path,
+    builder: (_, _) => const AssistantSessionListPage(),
+  ),
+  GoRoute(
     path: AssistantSettingRoute.path,
     builder: (_, _) => const AssistantSettingPage(),
   ),
