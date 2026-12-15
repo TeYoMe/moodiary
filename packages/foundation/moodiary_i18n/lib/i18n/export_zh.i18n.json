@@ -132,5 +132,22 @@
   "importStopped": "导入已停止（未完成）：{summary}",
   "importRunFailed": "导入失败：{error}",
   "importEmpty": "包里没有找到 .md 文件",
-  "importMissingMedia": "{count} 个媒体文件无法导入（缺失或无法读取），已按普通链接保留"
+  "importMissingMedia": "{count} 个媒体文件无法导入（缺失或无法读取），已按普通链接保留",
+  "pdfPreviewTitle": "PDF 预览",
+  "pdfPreviewLoading": "正在生成预览…",
+  "pdfPreviewUnsupported": "当前平台不支持 PDF 预览",
+  "pdfPreviewFailed": "无法预览：{error}",
+  "pdfSaveLocal": "保存到本地",
+  "pdfSendWechat": "发送到微信",
+  "pdfSaveFolder": "PDF 保存文件夹",
+  "pdfSaveFolderSubtitle": "导出完成后可预览，并可保存到本地或发送到微信",
+  "pdfSaveFolderDefault": "默认（Download/Moodiary）",
+  "pdfFolderChoose": "选择文件夹…",
+  "pdfFolderReset": "恢复默认位置",
+  "pdfFolderChanged": "保存位置已设为 {folder}",
+  "pdfFolderPickFailed": "选择文件夹失败：{error}",
+  "pdfSaveLocation": "保存位置：{folder}",
+  "pdfSaved": "已保存到 {path}",
+  "pdfSaveFailed": "保存失败：{error}",
+  "pdfShareFailed": "发送失败：{error}"
 }

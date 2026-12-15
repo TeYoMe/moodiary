@@ -52,6 +52,10 @@ enum MoodiaryKVs<T extends Object> {
 
   exportSettings<String>(defaultValue: ''),
 
+  pdfExportFolderUri<String>(defaultValue: ''),
+
+  pdfExportFolderLabel<String>(defaultValue: ''),
+
   searchHistory<List<String>>(),
   firstLineIndent<bool>(defaultValue: false),
   showWritingTime<bool>(defaultValue: true),

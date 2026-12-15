@@ -851,6 +851,23 @@ class _Translations$export$en extends Translations$export$zh {
 	@override String importRunFailed({required Object error}) => 'Import failed: ${error}';
 	@override String get importEmpty => 'No .md files found in the package';
 	@override String importMissingMedia({required Object count}) => '${count} media files could not be imported (missing or unreadable) and were kept as plain links';
+	@override String get pdfPreviewTitle => 'PDF preview';
+	@override String get pdfPreviewLoading => 'Rendering preview…';
+	@override String get pdfPreviewUnsupported => 'PDF preview isn\'t supported on this platform';
+	@override String pdfPreviewFailed({required Object error}) => 'Preview failed: ${error}';
+	@override String get pdfSaveLocal => 'Save locally';
+	@override String get pdfSendWechat => 'Send to WeChat';
+	@override String get pdfSaveFolder => 'PDF save folder';
+	@override String get pdfSaveFolderSubtitle => 'Preview after export, then save locally or send to WeChat';
+	@override String get pdfSaveFolderDefault => 'Default (Download/Moodiary)';
+	@override String get pdfFolderChoose => 'Choose folder…';
+	@override String get pdfFolderReset => 'Use default location';
+	@override String pdfFolderChanged({required Object folder}) => 'Save folder set to ${folder}';
+	@override String pdfFolderPickFailed({required Object error}) => 'Couldn\'t pick folder: ${error}';
+	@override String pdfSaveLocation({required Object folder}) => 'Save to: ${folder}';
+	@override String pdfSaved({required Object path}) => 'Saved to ${path}';
+	@override String pdfSaveFailed({required Object error}) => 'Save failed: ${error}';
+	@override String pdfShareFailed({required Object error}) => 'Send failed: ${error}';
 }
 
 // Path: lock

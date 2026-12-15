@@ -2350,6 +2350,57 @@ class Translations$export$zh {
 
 	/// zh: '{count} 个媒体文件无法导入（缺失或无法读取），已按普通链接保留'
 	String importMissingMedia({required Object count}) => '${count} 个媒体文件无法导入（缺失或无法读取），已按普通链接保留';
+
+	/// zh: 'PDF 预览'
+	String get pdfPreviewTitle => 'PDF 预览';
+
+	/// zh: '正在生成预览…'
+	String get pdfPreviewLoading => '正在生成预览…';
+
+	/// zh: '当前平台不支持 PDF 预览'
+	String get pdfPreviewUnsupported => '当前平台不支持 PDF 预览';
+
+	/// zh: '无法预览：{error}'
+	String pdfPreviewFailed({required Object error}) => '无法预览：${error}';
+
+	/// zh: '保存到本地'
+	String get pdfSaveLocal => '保存到本地';
+
+	/// zh: '发送到微信'
+	String get pdfSendWechat => '发送到微信';
+
+	/// zh: 'PDF 保存文件夹'
+	String get pdfSaveFolder => 'PDF 保存文件夹';
+
+	/// zh: '导出完成后可预览，并可保存到本地或发送到微信'
+	String get pdfSaveFolderSubtitle => '导出完成后可预览，并可保存到本地或发送到微信';
+
+	/// zh: '默认（Download/Moodiary）'
+	String get pdfSaveFolderDefault => '默认（Download/Moodiary）';
+
+	/// zh: '选择文件夹…'
+	String get pdfFolderChoose => '选择文件夹…';
+
+	/// zh: '恢复默认位置'
+	String get pdfFolderReset => '恢复默认位置';
+
+	/// zh: '保存位置已设为 {folder}'
+	String pdfFolderChanged({required Object folder}) => '保存位置已设为 ${folder}';
+
+	/// zh: '选择文件夹失败：{error}'
+	String pdfFolderPickFailed({required Object error}) => '选择文件夹失败：${error}';
+
+	/// zh: '保存位置：{folder}'
+	String pdfSaveLocation({required Object folder}) => '保存位置：${folder}';
+
+	/// zh: '已保存到 {path}'
+	String pdfSaved({required Object path}) => '已保存到 ${path}';
+
+	/// zh: '保存失败：{error}'
+	String pdfSaveFailed({required Object error}) => '保存失败：${error}';
+
+	/// zh: '发送失败：{error}'
+	String pdfShareFailed({required Object error}) => '发送失败：${error}';
 }
 
 // Path: lock

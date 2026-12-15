@@ -3,12 +3,15 @@ import 'package:moodiary_i18n/moodiary_i18n.dart';
 import 'package:moodiary_router/moodiary_router.dart';
 import 'package:moodiary_storage/moodiary_storage.dart';
 import 'package:mui/mui.dart';
+import 'package:path/path.dart' as p;
 
 import '../data/export_options.dart';
 import '../data/export_scope.dart';
 import '../data/export_service.dart';
+import '../data/pdf_native.dart';
 import 'export_page.dart' show shareExported;
 import 'pdf_font_page.dart';
+import 'pdf_preview_page.dart';
 
 Future<void> showDiaryShareSheet(BuildContext context, String diaryId) async {
   final l10n = context.l10n;
@@ -99,6 +102,20 @@ Future<void> _exportSingle(
       audioLabel: l10n.common.audio,
     );
     await toast.dismiss();
+    if (format == ExportFormat.pdf &&
+        outcome.path.toLowerCase().endsWith('.pdf') &&
+        PdfNative.supported &&
+        context.mounted) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => PdfPreviewPage(
+            path: outcome.path,
+            fileName: p.basename(outcome.path),
+          ),
+        ),
+      );
+      return;
+    }
     await shareExported(outcome.path, l10n);
   } on ExportException catch (e) {
     await toast.dismiss();

@@ -132,5 +132,22 @@
   "importStopped": "Import stopped (incomplete): {summary}",
   "importRunFailed": "Import failed: {error}",
   "importEmpty": "No .md files found in the package",
-  "importMissingMedia": "{count} media files could not be imported (missing or unreadable) and were kept as plain links"
+  "importMissingMedia": "{count} media files could not be imported (missing or unreadable) and were kept as plain links",
+  "pdfPreviewTitle": "PDF preview",
+  "pdfPreviewLoading": "Rendering preview…",
+  "pdfPreviewUnsupported": "PDF preview isn't supported on this platform",
+  "pdfPreviewFailed": "Preview failed: {error}",
+  "pdfSaveLocal": "Save locally",
+  "pdfSendWechat": "Send to WeChat",
+  "pdfSaveFolder": "PDF save folder",
+  "pdfSaveFolderSubtitle": "Preview after export, then save locally or send to WeChat",
+  "pdfSaveFolderDefault": "Default (Download/Moodiary)",
+  "pdfFolderChoose": "Choose folder…",
+  "pdfFolderReset": "Use default location",
+  "pdfFolderChanged": "Save folder set to {folder}",
+  "pdfFolderPickFailed": "Couldn't pick folder: {error}",
+  "pdfSaveLocation": "Save to: {folder}",
+  "pdfSaved": "Saved to {path}",
+  "pdfSaveFailed": "Save failed: {error}",
+  "pdfShareFailed": "Send failed: {error}"
 }

@@ -7,15 +7,19 @@ import 'package:moodiary_i18n/moodiary_i18n.dart';
 import 'package:moodiary_router/moodiary_router.dart';
 import 'package:moodiary_storage/moodiary_storage.dart';
 import 'package:mui/mui.dart';
+import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 import '../data/export_options.dart';
 import '../data/export_scope.dart';
 import '../data/export_service.dart';
+import '../data/pdf_native.dart';
 import 'export_page.dart' show shareExported;
 import 'image_card/card_style.dart';
 import 'image_export_page.dart';
+import 'pdf_folder_sheet.dart';
 import 'pdf_font_page.dart';
+import 'pdf_preview_page.dart';
 import 'scope_picker_page.dart';
 
 class FormatExportPage extends StatefulWidget {
@@ -39,6 +43,7 @@ class _FormatExportPageState extends State<FormatExportPage> {
 
   late ExportScope _scope = widget.lockedScope ?? const AllDiariesScope();
   int? _scopeCount;
+  PdfFolder? _pdfFolder;
   bool _running = false;
   ExportProgress? _progress;
   press.CancelToken? _cancel;
@@ -46,6 +51,7 @@ class _FormatExportPageState extends State<FormatExportPage> {
   @override
   void initState() {
     super.initState();
+    _pdfFolder = PdfNative.savedFolder;
     _refreshCount();
   }
 
@@ -94,6 +100,10 @@ class _FormatExportPageState extends State<FormatExportPage> {
           const SizedBox(height: 4),
           if (_isImage) _imageSection(),
           if (widget.format == .docx || widget.format == .pdf) _layoutSection(),
+          if (widget.format == .pdf) ...[
+            const SizedBox(height: 4),
+            _pdfFolderSection(),
+          ],
         ],
       ),
       bottomNavigationBar: _actionBar(),
@@ -470,6 +480,38 @@ class _FormatExportPageState extends State<FormatExportPage> {
     );
   }
 
+  Widget _pdfFolderSection() {
+    final l10n = context.l10n;
+    final theme = context.theme;
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        SettingTitleTile(title: l10n.export.pdfSaveFolder),
+        Card.filled(
+          color: theme.colors.surfaceContainerLow,
+          margin: .zero,
+          child: SettingListTile(
+            isFirst: true,
+            isLast: true,
+            title: l10n.export.pdfSaveLocation(
+              folder: _pdfFolder?.label ?? l10n.export.pdfSaveFolderDefault,
+            ),
+            subtitle: l10n.export.pdfSaveFolderSubtitle,
+            leading: const Icon(LucideIcons.folderOpen),
+            trailing: const Icon(LucideIcons.chevronRight),
+            onTap: _changePdfFolder,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _changePdfFolder() async {
+    final result = await showPdfFolderPicker(context);
+    if (result == null || !mounted) return;
+    setState(() => _pdfFolder = result.folder);
+  }
+
   Future<void> _editFontName({required bool eastAsia}) async {
     final l10n = context.l10n;
     final value = await MAlert.prompt(
@@ -742,6 +784,20 @@ class _FormatExportPageState extends State<FormatExportPage> {
     }
     if (outcome.images.isNotEmpty && mounted) {
       await _deliverImages(outcome.images, l10n);
+      return;
+    }
+    if (widget.format == ExportFormat.pdf &&
+        outcome.path.toLowerCase().endsWith('.pdf') &&
+        PdfNative.supported &&
+        mounted) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => PdfPreviewPage(
+            path: outcome.path,
+            fileName: p.basename(outcome.path),
+          ),
+        ),
+      );
       return;
     }
     await shareExported(outcome.path, l10n);
