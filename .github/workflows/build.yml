@@ -202,7 +202,8 @@ jobs:
           fi
           set -e
           api="https://gitee.com/api/v5/repos/luxianhu_admin/moodiary"
-          resp=$(curl -s "${api}/releases/tags/${TAG}?access_token=${GITEE_TOKEN}")
+          curl_common=(--connect-timeout 30 --max-time 120 --retry 2 --retry-all-errors -sS)
+          resp=$(curl "${curl_common[@]}" "${api}/releases/tags/${TAG}?access_token=${GITEE_TOKEN}")
           rid=$(echo "$resp" | jq -r '.id // empty')
           if [ -z "$rid" ]; then
             payload=$(jq -n \
@@ -211,17 +212,31 @@ jobs:
               --arg name "$RELEASE_NAME" \
               --arg body "$RELEASE_BODY" \
               '{access_token:$token,tag_name:$tag,name:$name,body:$body,target_commitish:"master",prerelease:false}')
-            resp=$(curl -s -X POST "${api}/releases" \
+            resp=$(curl "${curl_common[@]}" -X POST "${api}/releases" \
               -H "Content-Type: application/json" -d "$payload")
             rid=$(echo "$resp" | jq -r '.id // empty')
           fi
           if [ -z "$rid" ]; then
-            echo "Failed to create Gitee release: $resp"
-            exit 1
+            echo "::warning::Failed to create/find Gitee release: $(echo "$resp" | head -c 300)"
+            exit 0
           fi
           echo "Gitee release id: ${rid}"
-          attach=$(curl -s -X POST "${api}/releases/${rid}/attach_files" \
+          # Uploading from GitHub runners to Gitee can stall for a long time.
+          # Keep it bounded and non-fatal: the GitHub release is already published
+          # and the in-app updater falls back to GitHub when Gitee has no APK.
+          set +e
+          attach=$(curl --connect-timeout 30 --max-time 300 --retry 2 --retry-all-errors -sS \
+            -X POST "${api}/releases/${rid}/attach_files" \
             -F "access_token=${GITEE_TOKEN}" \
             -F "file=@gitee-artifacts/${GITEE_ASSET};filename=${GITEE_ASSET}")
+          upload_rc=$?
+          set -e
+          if [ "$upload_rc" -ne 0 ]; then
+            echo "::warning::Gitee APK upload failed (curl rc=$upload_rc); GitHub release remains the download source."
+            exit 0
+          fi
+          if ! echo "$attach" | jq -e '.browser_download_url' > /dev/null 2>&1; then
+            echo "::warning::Gitee APK upload returned no download url: $(echo "$attach" | head -c 300)"
+            exit 0
+          fi
           echo "$attach" | jq '{id,name,browser_download_url}'
-          echo "$attach" | jq -e '.browser_download_url' > /dev/null
