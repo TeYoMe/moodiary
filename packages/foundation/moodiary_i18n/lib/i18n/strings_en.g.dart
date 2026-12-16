@@ -98,6 +98,17 @@ class _Translations$app$en extends Translations$app$zh {
 	@override String homeMovedToRecycle({required Object count}) => 'Moved ${count} entries to the recycle bin';
 	@override String get aboutCheckUpdate => 'Check for updates';
 	@override String get aboutUpToDate => 'You are on the latest version';
+	@override String updateFoundTitle({required Object version}) => 'New version ${version} available';
+	@override String updateFoundMessage({required Object current, required Object latest}) => 'Installed: ${current}. Latest: ${latest}. Updating installs over the current app and keeps all diary data.';
+	@override String get updateInstallNow => 'Update now';
+	@override String get updateDownloadingTitle => 'Downloading update';
+	@override String get updatePreparing => 'Preparing download…';
+	@override String updateDownloading({required Object percent}) => 'Downloading update… ${percent}%';
+	@override String updateCheckFailed({required Object error}) => 'Update check failed: ${error}';
+	@override String updateDownloadFailed({required Object error}) => 'Update download failed: ${error}';
+	@override String updateInstallFailed({required Object error}) => 'Could not start installer: ${error}';
+	@override String get updateNeedPermission => 'Allow this app to install unknown apps in system settings, then come back and tap Check for updates again.';
+	@override String get updateNoAsset => 'No APK is available for the latest release yet';
 	@override String get aboutSource => 'Source code';
 	@override String get aboutLicenses => 'Open source licenses';
 	@override String get aboutFeedback => 'Feedback and help';

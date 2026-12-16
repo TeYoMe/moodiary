@@ -189,6 +189,39 @@ class Translations$app$zh {
 	/// zh: '当前已是最新版本'
 	String get aboutUpToDate => '当前已是最新版本';
 
+	/// zh: '发现新版本 {version}'
+	String updateFoundTitle({required Object version}) => '发现新版本 ${version}';
+
+	/// zh: '当前版本 {current}，最新版本 {latest}。更新可直接覆盖安装，不会清除本机日记数据。'
+	String updateFoundMessage({required Object current, required Object latest}) => '当前版本 ${current}，最新版本 ${latest}。更新可直接覆盖安装，不会清除本机日记数据。';
+
+	/// zh: '立即更新'
+	String get updateInstallNow => '立即更新';
+
+	/// zh: '下载更新'
+	String get updateDownloadingTitle => '下载更新';
+
+	/// zh: '正在准备下载…'
+	String get updatePreparing => '正在准备下载…';
+
+	/// zh: '正在下载更新… {percent}%'
+	String updateDownloading({required Object percent}) => '正在下载更新… ${percent}%';
+
+	/// zh: '检查更新失败：{error}'
+	String updateCheckFailed({required Object error}) => '检查更新失败：${error}';
+
+	/// zh: '下载更新失败：{error}'
+	String updateDownloadFailed({required Object error}) => '下载更新失败：${error}';
+
+	/// zh: '唤起安装失败：{error}'
+	String updateInstallFailed({required Object error}) => '唤起安装失败：${error}';
+
+	/// zh: '请在系统设置中允许本应用安装未知应用，返回后再点一次「检查更新」即可完成安装。'
+	String get updateNeedPermission => '请在系统设置中允许本应用安装未知应用，返回后再点一次「检查更新」即可完成安装。';
+
+	/// zh: '最新版本暂未找到可用的安装包'
+	String get updateNoAsset => '最新版本暂未找到可用的安装包';
+
 	/// zh: '源码仓库'
 	String get aboutSource => '源码仓库';
 

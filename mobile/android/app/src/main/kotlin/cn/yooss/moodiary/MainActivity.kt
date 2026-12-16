@@ -13,7 +13,9 @@ import android.os.Environment
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -26,6 +28,7 @@ import java.io.IOException
 class MainActivity : FlutterFragmentActivity() {
     companion object {
         private const val CHANNEL = "cn.yooss.moodiary/pdf_export"
+        private const val UPDATE_CHANNEL = "cn.yooss.moodiary/app_update"
         private const val PDF_MIME = "application/pdf"
         private const val DEFAULT_FOLDER_NAME = "Moodiary"
         private const val MAX_RENDER_WIDTH = 2400
@@ -80,6 +83,76 @@ class MainActivity : FlutterFragmentActivity() {
                     result.error("PDF_EXPORT", e.message ?: e.javaClass.simpleName, null)
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UPDATE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "getCacheDir" -> result.success(cacheDir.absolutePath)
+                        "canInstall" -> result.success(
+                            Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                                packageManager.canRequestPackageInstalls()
+                        )
+                        "installApk" -> installApk(call, result)
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error(
+                        "APP_UPDATE",
+                        e.message ?: e.javaClass.simpleName,
+                        null
+                    )
+                }
+            }
+    }
+
+    private fun installApk(call: MethodCall, result: MethodChannel.Result) {
+        val path = call.argument<String>("path")
+        if (path.isNullOrBlank()) {
+            result.error("APP_UPDATE", "missing apk path", null)
+            return
+        }
+        val file = File(path)
+        if (!file.exists()) {
+            result.error("APP_UPDATE", "安装包不存在", null)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !packageManager.canRequestPackageInstalls()
+        ) {
+            try {
+                val settings = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:$packageName")
+                ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                startActivity(settings)
+            } catch (_: Exception) {
+                try {
+                    startActivity(
+                        Intent(Settings.ACTION_SECURITY_SETTINGS).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                    )
+                } catch (_: Exception) {
+                    // 设置页不可用时仍返回 need_permission，由前端提示用户手动开启
+                }
+            }
+            result.success("need_permission")
+            return
+        }
+        val uri = FileProvider.getUriForFile(
+            this,
+            "$packageName.fileprovider",
+            file
+        )
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_ACTIVITY_NEW_TASK
+            )
+        }
+        startActivity(intent)
+        result.success("started")
     }
 
     override fun onDestroy() {
