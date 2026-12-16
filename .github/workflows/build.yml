@@ -13,6 +13,8 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     name: Build APK
+    outputs:
+      version: ${{ steps.built_version.outputs.version }}
 
     steps:
       - name: Checkout Repository
@@ -81,6 +83,21 @@ jobs:
           git commit -m "chore: bump version to ${new_version} [skip ci]"
           git push
 
+      - name: Mirror Bump Commit to Gitee
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if [ -z "$GITEE_TOKEN" ]; then
+            echo "GITEE_TOKEN not configured, skip Gitee mirror"
+            exit 0
+          fi
+          for i in 1 2 3; do
+            git push "https://luxianhu_admin:${GITEE_TOKEN}@gitee.com/luxianhu_admin/moodiary.git" HEAD:refs/heads/master && break
+            echo "Gitee push attempt $i failed, retrying..."
+            sleep 5
+          done
+
       - name: Install Dependencies
         working-directory: mobile
         run: flutter pub get
@@ -98,20 +115,34 @@ jobs:
         working-directory: mobile
         run: flutter build apk --release --target-platform android-arm64 --obfuscate --split-debug-info=splitMap
 
+      - name: Read Built Version
+        id: built_version
+        run: |
+          version=$(sed -n 's/^version: \([0-9.+]*\).*/\1/p' mobile/pubspec.yaml)
+          echo "Built version: ${version}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
+
   release:
     runs-on: ubuntu-latest
     name: Publish Release
     needs: [ build-apk ]
-    if: startsWith(github.ref, 'refs/tags/')
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.ref }}
+
+      - name: Install jq
+        run: sudo apt-get install -y jq
 
       - name: Download APK Artifact
         uses: actions/download-artifact@v4
@@ -119,43 +150,78 @@ jobs:
           name: android-apk
           path: artifacts/android
 
-      - name: Read Version From Pubspec
+      - name: Prepare Release Metadata
         run: |
-          version=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' mobile/pubspec.yaml)
+          version="${{ needs.build-apk.outputs.version }}"
           if [ -z "$version" ]; then
-            echo "could not read version from mobile/pubspec.yaml" >&2
-            exit 1
+            version=$(sed -n 's/^version: \([0-9.+]*\).*/\1/p' mobile/pubspec.yaml)
           fi
-          echo "Version detected: $version"
-          echo "VERSION=$version" >> $GITHUB_ENV
-
-      - name: Rename Artifacts
-        run: |
-          mkdir -p renamed-artifacts
-          mv artifacts/android/app-release.apk renamed-artifacts/moodiary-${{ env.VERSION }}-android-arm64.apk
-
-      - name: Extract Release Notes From Changelog
-        run: |
-          awk -v want="## [${{ env.VERSION }}]" '
-            index($0, want) == 1 { found = 1; next }
-            found && /^## \[/ { exit }
-            found { print }
-          ' CHANGELOG.md > release-notes.md
-          if [ ! -s release-notes.md ]; then
-            echo "no [${{ env.VERSION }}] section in CHANGELOG.md" >&2
-            exit 1
+          base=$(echo "$version" | cut -d+ -f1)
+          asset="moodiary-${version}-arm64.apk"
+          gitee_asset=$(echo "$asset" | tr '+' '.')
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tag="v${base}-custom-apk"
+          else
+            tag="v${base}"
           fi
-          cat release-notes.md
+          {
+            echo "VERSION=${version}"
+            echo "BASE_VERSION=${base}"
+            echo "ASSET=${asset}"
+            echo "GITEE_ASSET=${gitee_asset}"
+            echo "TAG=${tag}"
+            echo "RELEASE_COMMIT=$(git rev-parse HEAD)"
+            echo "RELEASE_NAME=Moodiary ${version} 自定义构建 APK"
+            echo "RELEASE_BODY=自动构建 Moodiary ${version}，包含最新代码改动。覆盖安装不会清除日记数据。"
+          } >> "$GITHUB_ENV"
+          mkdir -p renamed-artifacts gitee-artifacts
+          mv artifacts/android/app-release.apk "renamed-artifacts/${asset}"
+          cp "renamed-artifacts/${asset}" "gitee-artifacts/${gitee_asset}"
 
-      - name: Create Release
+      - name: Publish GitHub Release
         uses: ncipollo/release-action@v1
         with:
           artifacts: renamed-artifacts/*
-          tag: v${{ env.VERSION }}
-          name: v${{ env.VERSION }}
-          bodyFile: release-notes.md
-          commit: ${{ github.sha }}
-          draft: true
+          tag: ${{ env.TAG }}
+          name: ${{ env.RELEASE_NAME }}
+          body: ${{ env.RELEASE_BODY }}
+          commit: ${{ env.RELEASE_COMMIT }}
+          draft: false
           prerelease: false
           allowUpdates: true
+          replacesArtifacts: true
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Gitee Release
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if [ -z "$GITEE_TOKEN" ]; then
+            echo "GITEE_TOKEN not configured, skip Gitee release"
+            exit 0
+          fi
+          set -e
+          api="https://gitee.com/api/v5/repos/luxianhu_admin/moodiary"
+          resp=$(curl -s "${api}/releases/tags/${TAG}?access_token=${GITEE_TOKEN}")
+          rid=$(echo "$resp" | jq -r '.id // empty')
+          if [ -z "$rid" ]; then
+            payload=$(jq -n \
+              --arg token "$GITEE_TOKEN" \
+              --arg tag "$TAG" \
+              --arg name "$RELEASE_NAME" \
+              --arg body "$RELEASE_BODY" \
+              '{access_token:$token,tag_name:$tag,name:$name,body:$body,target_commitish:"master",prerelease:false}')
+            resp=$(curl -s -X POST "${api}/releases" \
+              -H "Content-Type: application/json" -d "$payload")
+            rid=$(echo "$resp" | jq -r '.id // empty')
+          fi
+          if [ -z "$rid" ]; then
+            echo "Failed to create Gitee release: $resp"
+            exit 1
+          fi
+          echo "Gitee release id: ${rid}"
+          attach=$(curl -s -X POST "${api}/releases/${rid}/attach_files" \
+            -F "access_token=${GITEE_TOKEN}" \
+            -F "file=@gitee-artifacts/${GITEE_ASSET};filename=${GITEE_ASSET}")
+          echo "$attach" | jq '{id,name,browser_download_url}'
+          echo "$attach" | jq -e '.browser_download_url' > /dev/null
