@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show Listenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moodiary_components/moodiary_components.dart';
 import 'package:moodiary_data/moodiary_data.dart';
@@ -139,6 +140,45 @@ class _CategoryDrawerState extends ConsumerState<CategoryDrawer> {
                                 .onSurfaceVariant,
                           ),
                         ),
+                    ],
+                  ),
+                ),
+                Divider(height: 1, color: colors.outlineVariant),
+                ListenableBuilder(
+                  listenable: Listenable.merge([
+                    NotebookStore.instance,
+                    DraftStore.instance,
+                  ]),
+                  builder: (context, _) => Column(
+                    children: [
+                      _Tile(
+                        label: context.l10n.app.notebookManager,
+                        count: NotebookStore.instance.length,
+                        selected: false,
+                        leading: Icon(
+                          LucideIcons.bookText,
+                          size: 18,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          const NotebookRoute().push(context);
+                        },
+                      ),
+                      _Tile(
+                        label: context.l10n.app.draftBox,
+                        count: DraftStore.instance.length,
+                        selected: false,
+                        leading: Icon(
+                          LucideIcons.filePenLine,
+                          size: 18,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          const DraftBoxRoute().push(context);
+                        },
+                      ),
                     ],
                   ),
                 ),
