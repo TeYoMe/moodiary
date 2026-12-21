@@ -411,6 +411,11 @@ impl<'a> Markup<'a> {
             .extension()
             .and_then(|e| e.to_str())
             .unwrap_or("jpg");
+        let dims = image::ImageReader::new(std::io::Cursor::new(&bytes))
+            .with_guessed_format()
+            .ok()
+            .and_then(|reader| reader.into_dimensions().ok());
+
         let name = format!("img/{}.{extension}", self.images.len());
         self.images.push((name.clone(), bytes));
 
@@ -419,9 +424,28 @@ impl<'a> Markup<'a> {
             .filter(|a| !a.trim().is_empty())
             .map(|a| format!(", alt: {}", string_literal(a)))
             .unwrap_or_default();
+
+        let width_arg = match dims {
+            Some((px_w, px_h)) if px_w > 0 && px_h > 0 => {
+                let content_w =
+                    (self.style.page_width_mm - 2.0 * self.style.page_margin_mm).max(1.0);
+                let content_h =
+                    (self.style.page_height_mm - 2.0 * self.style.page_margin_mm).max(1.0);
+                // 单张图片最多占可用高度的 70%，避免竖拍大图被 typst 挤到独占整页。
+                let max_h = content_h * 0.70;
+                let target_w = content_w * width as f64 / 100.0;
+                let natural_h = target_w * px_h as f64 / px_w as f64;
+                if natural_h > max_h {
+                    format!("{:.2}mm", max_h * px_w as f64 / px_h as f64)
+                } else {
+                    format!("{width}%")
+                }
+            }
+            _ => format!("{width}%"),
+        };
         let _ = writeln!(
             self.out,
-            "#image({}, width: {width}%{alt_arg})",
+            "#image({}, width: {width_arg}{alt_arg})",
             string_literal(&format!("/{name}"))
         );
     }
@@ -809,6 +833,58 @@ mod tests {
         ])];
         write_pdf(docs, &style(), out.clone(), &|| false).expect("缺图不应让导出失败");
         assert_eq!(&read_head(&out, 5), b"%PDF-");
+    }
+
+    fn markup_for_image(px_w: u32, px_h: u32) -> String {
+        let dir = std::env::temp_dir().join(format!(
+            "moodiary-imgratio-{}-{}",
+            std::process::id(),
+            px_h
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("img.jpg");
+        let img = image::RgbImage::from_fn(px_w, px_h, |_, _| image::Rgb([200, 200, 200]));
+        img.save_with_format(&path, image::ImageFormat::Jpeg)
+            .unwrap();
+        let st = style();
+        let docs = vec![fixture::doc(vec![fixture::image(
+            &path.to_string_lossy(),
+        )])];
+        let mut g = Markup::new(&st);
+        g.document(&docs, &|| false).unwrap();
+        g.finish().0
+    }
+
+    #[test]
+    fn tall_image_is_capped_to_page_height() {
+        let source = markup_for_image(400, 1600);
+        let line = source
+            .lines()
+            .find(|l| l.starts_with("#image("))
+            .expect("应有图片");
+        // 宽高比 1:4，按 100% 页宽(170mm)会算出 680mm 高，超过 70% 可用高度(约 180mm)，
+        // 因此宽度应被写成绝对 mm，而不是百分比。
+        assert!(
+            line.contains("width: ") && line.contains("mm"),
+            "竖图应被限制为绝对宽度，实际为: {line}"
+        );
+        assert!(
+            !line.contains("width: 100%"),
+            "竖图不应保持 100% 页宽，实际为: {line}"
+        );
+    }
+
+    #[test]
+    fn wide_image_keeps_percentage_width() {
+        let source = markup_for_image(1600, 400);
+        let line = source
+            .lines()
+            .find(|l| l.starts_with("#image("))
+            .expect("应有图片");
+        assert!(
+            line.contains("width: 100%"),
+            "横图应保持百分比宽度，实际为: {line}"
+        );
     }
 }
 
